@@ -1,171 +1,216 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Plate Watch — Detection Console</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-</head>
-<body>
-
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark">◎</span>
-    <div>
-      <h1>PLATE WATCH</h1>
-      <p class="subtitle">Vehicle &amp; license plate detection console</p>
-    </div>
-  </div>
-  <div class="status" id="connStatus">
-    <span class="dot dot--ok"></span> Model bridge ready
-  </div>
-</header>
-
-<main class="layout">
-
-  <!-- ============== STATS + PIPELINE (full width) ============== -->
-  <section class="full-width">
-    <div class="stats-row">
-      <div class="stat-card">
-        <span class="stat-label">Cars scanned today</span>
-        <span class="stat-value" id="statCarsToday">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Plates read today</span>
-        <span class="stat-value" id="statPlatesToday">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Average OCR confidence</span>
-        <span class="stat-value" id="statAvgOcr">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Total detections logged</span>
-        <span class="stat-value" id="statTotal">—</span>
-      </div>
-    </div>
-
-    <div class="pipeline-strip">
-      <div class="pipe-stage"><span class="pipe-num">1</span>Capture<small>upload / webcam</small></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-stage"><span class="pipe-num">2</span>Vehicle detection<small>Roboflow model</small></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-stage"><span class="pipe-num">3</span>Plate detection<small>Roboflow model</small></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-stage"><span class="pipe-num">4</span>Pre-process<small>CLAHE + denoise</small></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-stage"><span class="pipe-num">5</span>OCR<small>RapidOCR</small></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-stage"><span class="pipe-num">6</span>Save<small>SQLite</small></div>
-    </div>
-  </section>
-
-  <!-- ============== CONTROL RAIL ============== -->
-  <aside class="rail">
-    <section class="panel">
-      <h2 class="panel-title">01 — Thresholds</h2>
-
-      <label class="slider-row">
-        <div class="slider-label">
-          <span>Vehicle confidence</span>
-          <span class="slider-value" id="vehicleConfVal">0.35</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plate Watch — Detection Console</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◎</span>
+        <div>
+          <h1>PlateOptix</h1>
+          <p class="subtitle">Vehicle &amp; license plate detection console</p>
         </div>
-        <input type="range" id="vehicleConf" min="0" max="1" step="0.01" value="0.35" />
-      </label>
+      </div>
+      <div class="status" id="connStatus">
+        <span class="dot dot--ok"></span> Model bridge ready
+      </div>
+    </header>
 
-      <label class="slider-row">
-        <div class="slider-label">
-          <span>Plate confidence</span>
-          <span class="slider-value" id="plateConfVal">0.40</span>
+    <main class="layout">
+      <!-- ============== STATS + PIPELINE (full width) ============== -->
+      <section class="full-width">
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-label">Cars scanned today</span>
+            <span class="stat-value" id="statCarsToday">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Plates read today</span>
+            <span class="stat-value" id="statPlatesToday">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Average OCR confidence</span>
+            <span class="stat-value" id="statAvgOcr">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total detections logged</span>
+            <span class="stat-value" id="statTotal">—</span>
+          </div>
         </div>
-        <input type="range" id="plateConf" min="0" max="1" step="0.01" value="0.40" />
-      </label>
 
-      <label class="slider-row">
-        <div class="slider-label">
-          <span>OCR confidence</span>
-          <span class="slider-value" id="ocrConfVal">0.50</span>
+        <div class="pipeline-strip">
+          <div class="pipe-stage">
+            <span class="pipe-num">1</span>Capture<small>upload / webcam</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-stage">
+            <span class="pipe-num">2</span>Vehicle detection<small
+              >Roboflow model</small
+            >
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-stage">
+            <span class="pipe-num">3</span>Plate detection<small
+              >Roboflow model</small
+            >
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-stage">
+            <span class="pipe-num">4</span>Pre-process<small
+              >CLAHE + denoise</small
+            >
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-stage">
+            <span class="pipe-num">5</span>OCR<small>RapidOCR</small>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-stage">
+            <span class="pipe-num">6</span>Save<small>SQLite</small>
+          </div>
         </div>
-        <input type="range" id="ocrConf" min="0" max="1" step="0.01" value="0.50" />
-      </label>
-    </section>
+      </section>
 
-    <section class="panel">
-      <h2 class="panel-title">02 — Upload Image</h2>
-      <label class="dropzone" id="dropzone">
-        <input type="file" id="fileInput" accept="image/*" hidden />
-        <span class="dropzone-icon">⤓</span>
-        <span>Drop an image or click to browse</span>
-      </label>
-      <button class="btn btn--primary" id="uploadDetectBtn" disabled>Run detection</button>
-    </section>
+      <!-- ============== CONTROL RAIL ============== -->
+      <aside class="rail">
+        <section class="panel">
+          <h2 class="panel-title">01 — Thresholds</h2>
 
-    <section class="panel">
-      <h2 class="panel-title">03 — Live Camera</h2>
-      <div class="video-wrap">
-        <video id="video" autoplay playsinline muted></video>
-        <canvas id="canvas" hidden></canvas>
-      </div>
-      <div class="btn-row">
-        <button class="btn" id="camStartBtn">Start camera</button>
-        <button class="btn" id="camStopBtn" disabled>Stop</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn--primary" id="camCaptureBtn" disabled>Capture &amp; save</button>
-        <label class="toggle">
-          <input type="checkbox" id="liveToggle" disabled />
-          <span>Live mode (auto-detect)</span>
-        </label>
-      </div>
-    </section>
-  </aside>
+          <label class="slider-row">
+            <div class="slider-label">
+              <span>Vehicle confidence</span>
+              <span class="slider-value" id="vehicleConfVal">0.35</span>
+            </div>
+            <input
+              type="range"
+              id="vehicleConf"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.35"
+            />
+          </label>
 
-  <!-- ============== RESULTS ============== -->
-  <section class="results">
-    <div class="panel">
-      <h2 class="panel-title">Detection result</h2>
-      <div class="result-grid">
-        <div class="result-image-wrap">
-          <img id="annotatedImage" alt="Annotated detection result" />
-          <p class="placeholder" id="resultPlaceholder">Run a detection to see results here.</p>
+          <label class="slider-row">
+            <div class="slider-label">
+              <span>Plate confidence</span>
+              <span class="slider-value" id="plateConfVal">0.40</span>
+            </div>
+            <input
+              type="range"
+              id="plateConf"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.40"
+            />
+          </label>
+
+          <label class="slider-row">
+            <div class="slider-label">
+              <span>OCR confidence</span>
+              <span class="slider-value" id="ocrConfVal">0.50</span>
+            </div>
+            <input
+              type="range"
+              id="ocrConf"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.50"
+            />
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">02 — Upload Image</h2>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept="image/*" hidden />
+            <span class="dropzone-icon">⤓</span>
+            <span>Drop an image or click to browse</span>
+          </label>
+          <button class="btn btn--primary" id="uploadDetectBtn" disabled>
+            Run detection
+          </button>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">03 — Live Camera</h2>
+          <div class="video-wrap">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="canvas" hidden></canvas>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="camStartBtn">Start camera</button>
+            <button class="btn" id="camStopBtn" disabled>Stop</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--primary" id="camCaptureBtn" disabled>
+              Capture &amp; save
+            </button>
+            <label class="toggle">
+              <input type="checkbox" id="liveToggle" disabled />
+              <span>Live mode (auto-detect)</span>
+            </label>
+          </div>
+        </section>
+      </aside>
+
+      <!-- ============== RESULTS ============== -->
+      <section class="results">
+        <div class="panel">
+          <h2 class="panel-title">Detection result</h2>
+          <div class="result-grid">
+            <div class="result-image-wrap">
+              <img id="annotatedImage" alt="Annotated detection result" />
+              <p class="placeholder" id="resultPlaceholder">
+                Run a detection to see results here.
+              </p>
+            </div>
+            <div class="result-list" id="vehicleList"></div>
+          </div>
         </div>
-        <div class="result-list" id="vehicleList"></div>
-      </div>
-    </div>
 
-    <div class="panel">
-      <h2 class="panel-title">Recent detections</h2>
-      <div class="recent-list" id="recentList"></div>
-    </div>
+        <div class="panel">
+          <h2 class="panel-title">Recent detections</h2>
+          <div class="recent-list" id="recentList"></div>
+        </div>
 
-    <div class="panel">
-      <div class="panel-title-row">
-        <h2 class="panel-title">Database — saved detections</h2>
-        <button class="btn btn--ghost" id="refreshBtn">Refresh</button>
-      </div>
-      <div class="table-wrap">
-        <table id="recordsTable">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Time</th>
-              <th>Source</th>
-              <th>Vehicle</th>
-              <th>V.Conf</th>
-              <th>P.Conf</th>
-              <th>Plate text</th>
-              <th>OCR conf</th>
-              <th>Thumb</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="recordsBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+        <div class="panel">
+          <div class="panel-title-row">
+            <h2 class="panel-title">Database — saved detections</h2>
+            <button class="btn btn--ghost" id="refreshBtn">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table id="recordsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Time</th>
+                  <th>Source</th>
+                  <th>Vehicle</th>
+                  <th>V.Conf</th>
+                  <th>P.Conf</th>
+                  <th>Plate text</th>
+                  <th>OCR conf</th>
+                  <th>Thumb</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
 
-</main>
-
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
-</body>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
 </html>

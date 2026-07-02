@@ -1,6 +1,6 @@
-# PlateVision AI – Automatic License Plate Recognition System
+# PlateOptix AI – Automatic License Plate Recognition System
 
-PlateVision AI is an Automatic License Plate Recognition (ALPR) system that combines deep learning and Optical Character Recognition (OCR) to detect, recognize, and record vehicle license plates from images and live video streams. Using a YOLO-based object detection model, the system locates license plates in real time and extracts the plate characters using PaddleOCR.
+PlateOptix AI is an Automatic License Plate Recognition (ALPR) system that combines deep learning and Optical Character Recognition (OCR) to detect, recognize, and record vehicle license plates from images and live video streams. Using a YOLO-based object detection model, the system locates license plates in real time and extracts the plate characters using PaddleOCR.
 
 Each recognized license plate is automatically stored in a database along with the captured image, timestamp, confidence score, and other relevant metadata. The system is designed for applications such as smart parking, access control, traffic monitoring, gated communities, and fleet management.
 
@@ -25,7 +25,7 @@ Each recognized license plate is automatically stored in a database along with t
 
 - **Programming Language:** Python
 - **Object Detection:** YOLO (Ultralytics)
-- **OCR Engine:** PaddleOCR
+- **OCR Engine:** RapidOCR
 - **Computer Vision:** OpenCV
 - **Deep Learning:** PyTorch
 - **Database:** SQLite / MySQL / PostgreSQL
@@ -59,7 +59,7 @@ PlateVision-AI/
 Clone the repository:
 
 ```bash
-git clone https://github.com/<your-username>/PlateVision-AI.git
+git clone https://github.com/<your-username>/PlateOptix-AI.git
 cd PlateVision-AI
 ```
 
@@ -80,9 +80,10 @@ python src/detect.py
 ```
 
 The system will:
+
 1. Capture video from a webcam or camera.
 2. Detect vehicle license plates using YOLO.
-3. Extract plate characters using PaddleOCR.
+3. Extract plate characters using RapidOCR.
 4. Store the recognized plate number in the database.
 5. Save the captured image and timestamp.
 6. Display the detection results in real time.

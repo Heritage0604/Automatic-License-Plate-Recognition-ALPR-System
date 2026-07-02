@@ -5,39 +5,47 @@
 const $ = (sel) => document.querySelector(sel);
 
 const vehicleConfInput = $("#vehicleConf");
-const plateConfInput   = $("#plateConf");
-const ocrConfInput     = $("#ocrConf");
-const vehicleConfVal   = $("#vehicleConfVal");
-const plateConfVal     = $("#plateConfVal");
-const ocrConfVal       = $("#ocrConfVal");
+const plateConfInput = $("#plateConf");
+const ocrConfInput = $("#ocrConf");
+const vehicleConfVal = $("#vehicleConfVal");
+const plateConfVal = $("#plateConfVal");
+const ocrConfVal = $("#ocrConfVal");
 
 function getThresholds() {
   return {
     vehicle_conf: parseFloat(vehicleConfInput.value),
-    plate_conf:   parseFloat(plateConfInput.value),
-    ocr_conf:     parseFloat(ocrConfInput.value),
+    plate_conf: parseFloat(plateConfInput.value),
+    ocr_conf: parseFloat(ocrConfInput.value),
   };
 }
 
-[[vehicleConfInput, vehicleConfVal], [plateConfInput, plateConfVal], [ocrConfInput, ocrConfVal]]
-  .forEach(([input, label]) => {
-    input.addEventListener("input", () => {
-      label.textContent = parseFloat(input.value).toFixed(2);
-    });
+[
+  [vehicleConfInput, vehicleConfVal],
+  [plateConfInput, plateConfVal],
+  [ocrConfInput, ocrConfVal],
+].forEach(([input, label]) => {
+  input.addEventListener("input", () => {
+    label.textContent = parseFloat(input.value).toFixed(2);
   });
+});
 
 // ---------------------------------------------------------
 // Upload
 // ---------------------------------------------------------
 
-const dropzone   = $("#dropzone");
-const fileInput  = $("#fileInput");
-const uploadBtn  = $("#uploadDetectBtn");
+const dropzone = $("#dropzone");
+const fileInput = $("#fileInput");
+const uploadBtn = $("#uploadDetectBtn");
 let selectedFile = null;
 
 // dropzone.addEventListener("click", () => fileInput.click());
-dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.style.borderColor = "var(--accent)"; });
-dropzone.addEventListener("dragleave", () => { dropzone.style.borderColor = "var(--line)"; });
+dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropzone.style.borderColor = "var(--accent)";
+});
+dropzone.addEventListener("dragleave", () => {
+  dropzone.style.borderColor = "var(--line)";
+});
 dropzone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropzone.style.borderColor = "var(--line)";
@@ -89,19 +97,21 @@ uploadBtn.addEventListener("click", async () => {
 // Live camera
 // ---------------------------------------------------------
 
-const video         = $("#video");
-const canvas        = $("#canvas");
-const camStartBtn    = $("#camStartBtn");
-const camStopBtn     = $("#camStopBtn");
-const camCaptureBtn  = $("#camCaptureBtn");
-const liveToggle     = $("#liveToggle");
+const video = $("#video");
+const canvas = $("#canvas");
+const camStartBtn = $("#camStartBtn");
+const camStopBtn = $("#camStopBtn");
+const camCaptureBtn = $("#camCaptureBtn");
+const liveToggle = $("#liveToggle");
 
 let mediaStream = null;
-let liveTimer   = null;
+let liveTimer = null;
 
 camStartBtn.addEventListener("click", async () => {
   try {
-    mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+    });
     video.srcObject = mediaStream;
     camStartBtn.disabled = true;
     camStopBtn.disabled = false;
@@ -176,7 +186,9 @@ function startLiveLoop() {
     try {
       const data = await detectFrame(false);
       if (!data.error) renderResult(data, { silent: true });
-    } catch (_) { /* skip frame errors silently */ }
+    } catch (_) {
+      /* skip frame errors silently */
+    }
   }, 1800);
 }
 
@@ -189,9 +201,9 @@ function stopLiveLoop() {
 // Render detection result
 // ---------------------------------------------------------
 
-const annotatedImage    = $("#annotatedImage");
+const annotatedImage = $("#annotatedImage");
 const resultPlaceholder = $("#resultPlaceholder");
-const vehicleList       = $("#vehicleList");
+const vehicleList = $("#vehicleList");
 
 function renderResult(data, opts = {}) {
   if (data.annotated_image) {
@@ -214,7 +226,9 @@ function renderResult(data, opts = {}) {
     if (!v.plates || v.plates.length === 0) {
       platesHtml = `<div class="no-plate">No plate detected on this vehicle.</div>`;
     } else {
-      platesHtml = v.plates.map((p) => `
+      platesHtml = v.plates
+        .map(
+          (p) => `
         <div class="plate-row">
           <img src="data:image/jpeg;base64,${p.plate_thumb}" alt="plate crop" />
           <div>
@@ -222,7 +236,9 @@ function renderResult(data, opts = {}) {
             <div class="plate-meta">plate ${(p.plate_conf * 100).toFixed(0)}% · ocr ${(p.ocr_conf * 100).toFixed(0)}%</div>
           </div>
         </div>
-      `).join("");
+      `,
+        )
+        .join("");
     }
 
     card.innerHTML = `
@@ -245,7 +261,9 @@ async function loadStats() {
     $("#statPlatesToday").textContent = s.plates_today;
     $("#statAvgOcr").textContent = (s.avg_ocr_conf * 100).toFixed(0) + "%";
     $("#statTotal").textContent = s.total_detections;
-  } catch (_) { /* stats are non-critical */ }
+  } catch (_) {
+    /* stats are non-critical */
+  }
 }
 
 async function loadRecent() {
@@ -257,13 +275,17 @@ async function loadRecent() {
       recentList.innerHTML = `<p class="placeholder">No detections yet.</p>`;
       return;
     }
-    recentList.innerHTML = rows.map((r) => `
+    recentList.innerHTML = rows
+      .map(
+        (r) => `
       <div class="recent-row">
         ${r.thumbnail ? `<img src="data:image/jpeg;base64,${r.thumbnail}" />` : ""}
         <span class="recent-text">${r.ocr_text || r.vehicle_label || "no read"}</span>
         <span class="recent-meta">${(r.timestamp || "").replace("T", " ")} · ${r.source}</span>
       </div>
-    `).join("");
+    `,
+      )
+      .join("");
   } catch (_) {
     recentList.innerHTML = `<p class="placeholder">Could not load recent detections.</p>`;
   }
@@ -320,7 +342,8 @@ async function loadRecords() {
       const fields = {};
       tr.querySelectorAll(".editable").forEach((input) => {
         const field = input.dataset.field;
-        fields[field] = input.type === "number" ? parseFloat(input.value) : input.value;
+        fields[field] =
+          input.type === "number" ? parseFloat(input.value) : input.value;
       });
       const res = await fetch(`/api/records/${id}`, {
         method: "PUT",
@@ -329,7 +352,10 @@ async function loadRecords() {
       });
       const data = await res.json();
       if (data.error) alert("Update failed: " + data.error);
-      else { btn.textContent = "Saved ✓"; setTimeout(() => (btn.textContent = "Save"), 1200); }
+      else {
+        btn.textContent = "Saved ✓";
+        setTimeout(() => (btn.textContent = "Save"), 1200);
+      }
     });
   });
 
