@@ -1,0 +1,8 @@
+flask
+gunicorn
+opencv-python-headless
+numpy
+rapidocr-onnxruntime
+inference-sdk
+Pillow
+python-dotenv
